@@ -12,7 +12,7 @@ class AddCategoryScreen extends StatefulWidget {
 
 class _AddCategoryScreenState extends State<AddCategoryScreen> {
   static const Color green = Color(0xFF123526);
-  static const Color greenLight = Color(0xFF1E503A);
+  static const Color greenLight = Color(0xFF1E503A);//hello ssg
   static const Color cream = Color(0xFFF6F1E5);
   static const Color orange = Color(0xFFF49A1A);
   static const Color textDark = Color(0xFF183629);
@@ -449,7 +449,13 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
     );
   }
 
-
+  static const Map<int, IconData> categoryIconMap = {
+    // Apne actual saved icon code points yahan add karein
+    0xe532: Icons.category_rounded,
+    0xe3ab: Icons.local_cafe_rounded,
+    0xe541: Icons.restaurant_rounded,
+    0xe56c: Icons.fastfood_rounded,
+  };
   Widget _buildCategoryList() {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
@@ -543,13 +549,8 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                   final iconCodePoint =
                   category['iconCodePoint'] as int?;
 
-                  final categoryIcon = iconCodePoint != null
-                      ? IconData(
-                    iconCodePoint,
-                    fontFamily: 'MaterialIcons',
-                  )
-                      : Icons.category_rounded;
-
+                  final IconData categoryIcon =
+                      categoryIconMap[iconCodePoint] ?? Icons.category_rounded;
                   return Container(
                     key: ValueKey(doc.id),
                     margin: const EdgeInsets.only(bottom: 12),

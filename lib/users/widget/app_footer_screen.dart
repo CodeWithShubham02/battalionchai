@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_routes.dart';
 
@@ -119,9 +120,9 @@ class AppFooter extends StatelessWidget {
     return [
       _footerLink('Home', AppRoutes.userHomeScreen),
       _footerLink('Menu', AppRoutes.menuScreen),
-      _footerLink('Branches', null),
+      _footerLink('Branches',AppRoutes.branchScreen),
       _footerLink('About', AppRoutes.aboutScreen),
-      _footerLink('Contact', null),
+      _footerLink('Contact', AppRoutes.contactScreen),
     ];
   }
 
@@ -177,19 +178,57 @@ class AppFooter extends StatelessWidget {
   }
 
   Widget _socialButton(IconData icon, String name) {
+    final Map<String, String> socialLinks = {
+      'Instagram': 'https://www.instagram.com/battalionchai?knvt=MnVkcnV0bmlydHFo',
+      'Facebook': 'https://www.facebook.com/',
+      'YouTube': 'https://www.youtube.com/',
+      'WhatsApp': 'https://wa.me/',
+    };
+
     return IconButton(
-      onPressed: () {
-        Get.snackbar(
-          'Follow Battalion Chai',
-          '$name link configure karna baaki hai.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
+      onPressed: () async {
+        final String? link = socialLinks[name];
+
+        if (link == null) {
+          Get.snackbar(
+            'Coming Soon',
+            '$name link is not available yet.',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+          return;
+        }
+
+        final Uri url = Uri.parse(link);
+
+        try {
+          final bool launched = await launchUrl(
+            url,
+            mode: LaunchMode.externalApplication,
+          );
+
+          if (!launched) {
+            Get.snackbar(
+              'Error',
+              'Unable to open $name.',
+              snackPosition: SnackPosition.BOTTOM,
+            );
+          }
+        } catch (e) {
+          Get.snackbar(
+            'Error',
+            'Something went wrong while opening $name.',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
       },
       icon: Icon(icon, color: cream, size: 21),
       tooltip: name,
       visualDensity: VisualDensity.compact,
       padding: const EdgeInsets.all(6),
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      constraints: const BoxConstraints(
+        minWidth: 32,
+        minHeight: 32,
+      ),
     );
   }
 }
